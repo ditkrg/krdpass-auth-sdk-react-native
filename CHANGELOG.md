@@ -12,7 +12,14 @@
   refresh is never sent twice, and a signing key change no longer rejects valid tokens.
 - The setup guide covers npm 12 and apps that use a scene delegate.
 
+### Added
+
+- Apps on Swift Package Manager, the default for new apps since React Native 0.89. Without it,
+  iOS setup stopped with an error in those apps.
+
 ### Changed
+
+- The iOS minimum is 15.1, the same as React Native's own. It was 15.5.
 
 - CI builds React Native 0.89 and Expo SDK 58 as well as 0.86 and 57.
 

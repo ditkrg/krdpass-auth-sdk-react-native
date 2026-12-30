@@ -45,7 +45,7 @@ function parseArguments() {
   // --unit-tests takes no kind/platform: the Android module's JVM tests only run inside the
   // bare consumer, which is the one fixture with a complete Gradle setup for them.
   if (args.includes("--unit-tests")) {
-    return { kind: "bare", platform: "android", versions: VERSIONS.current, unitTests: true };
+    return { kind: "bare", platform: "android", versions: VERSIONS.current, unitTests: true, swiftpm: false };
   }
   const valueFor = (flag) => {
     const index = args.indexOf(flag);
@@ -54,10 +54,11 @@ function parseArguments() {
   const kind = valueFor("--kind");
   const platform = valueFor("--platform");
   const versions = VERSIONS[valueFor("--versions") ?? "current"];
-  if (!versions || !["bare", "expo"].includes(kind) || !["android", "ios"].includes(platform)) {
-    fail("Usage: node scripts/verify-consumer.mjs --kind <bare|expo> --platform <android|ios> [--versions <current|previous>]\n       node scripts/verify-consumer.mjs --unit-tests");
+  const swiftpm = args.includes("--swiftpm");
+  if (!versions || !["bare", "expo"].includes(kind) || !["android", "ios"].includes(platform) || (swiftpm && (kind !== "bare" || platform !== "ios"))) {
+    fail("Usage: node scripts/verify-consumer.mjs --kind <bare|expo> --platform <android|ios> [--versions <current|previous>] [--swiftpm (bare ios only)]\n       node scripts/verify-consumer.mjs --unit-tests");
   }
-  return { kind, platform, versions, unitTests: false };
+  return { kind, platform, versions, unitTests: false, swiftpm };
 }
 
 function requireFile(path) {
@@ -99,11 +100,6 @@ function verifyBareAutolinking(consumerRoot) {
 function prepareBareIosConsumer(consumerRoot) {
   const podfilePath = join(consumerRoot, "ios", "Podfile");
   let podfile = readFileSync(podfilePath, "utf8");
-  const platform = /^\s*platform\s+:ios\s*,[^\n]*$/m;
-  podfile = platform.test(podfile)
-    ? podfile.replace(platform, "platform :ios, '15.5'")
-    : `platform :ios, '15.5'\n\n${podfile}`;
-
   if (!podfile.includes(KRDPASS_AUTH_POD)) {
     const target = /^target\s+['"][^'"]+['"]\s+do\s*$/m.exec(podfile);
     if (!target) fail("Could not find an iOS target in the bare consumer Podfile.");
@@ -115,9 +111,6 @@ function prepareBareIosConsumer(consumerRoot) {
 
 function verifyBareIosConfiguration(consumerRoot) {
   const podfile = readFileSync(join(consumerRoot, "ios", "Podfile"), "utf8");
-  if (!/^\s*platform\s+:ios\s*,\s*['"]15\.5['"]\s*$/m.test(podfile)) {
-    fail("Bare consumer Podfile did not set the documented iOS 15.5 deployment target.");
-  }
   if (!podfile.includes(KRDPASS_AUTH_POD)) {
     fail("Bare consumer Podfile did not contain the documented KrdpassAuth pod source.");
   }
@@ -143,8 +136,7 @@ function createBareConsumer(consumerRoot, tarball, { ios }) {
     { cwd: dirname(consumerRoot) },
   );
   installSdk(consumerRoot, tarball);
-  // Skipped on the --unit-tests path: that job runs Gradle on Linux and never touches CocoaPods,
-  // so editing the Podfile there verifies nothing.
+  // Skipped where CocoaPods never runs: the --unit-tests job (Gradle on Linux) and --swiftpm.
   if (ios) {
     prepareBareIosConsumer(consumerRoot);
     verifyBareIosConfiguration(consumerRoot);
@@ -224,14 +216,20 @@ function runAndroidUnitTests(consumerRoot) {
 
 function buildIos(consumerRoot) {
   const iosRoot = join(consumerRoot, "ios");
-  command("pod", ["install", "--repo-update"], { cwd: iosRoot });
   const projectName = basename(consumerRoot);
-  requireFile(join(iosRoot, `${projectName}.xcworkspace`));
+  let container;
+  if (swiftpm) {
+    command(npx, ["react-native", "spm", "add", "--deintegrate"], { cwd: consumerRoot });
+    container = ["-project", `${projectName}.xcodeproj`];
+  } else {
+    command("pod", ["install", "--repo-update"], { cwd: iosRoot });
+    container = ["-workspace", `${projectName}.xcworkspace`];
+  }
+  requireFile(join(iosRoot, container[1]));
   command(
     "xcodebuild",
     [
-      "-workspace",
-      `${projectName}.xcworkspace`,
+      ...container,
       "-scheme",
       projectName,
       "-configuration",
@@ -247,13 +245,13 @@ function buildIos(consumerRoot) {
   );
 }
 
-const { kind, platform, versions, unitTests } = parseArguments();
+const { kind, platform, versions, unitTests, swiftpm } = parseArguments();
 const tempRoot = mkdtempSync(join(tmpdir(), "krdpass-auth-consumer-"));
 const consumerRoot = join(tempRoot, kind === "bare" ? "KrdpassAuthBareConsumer" : "KrdpassAuthExpoConsumer");
 
 try {
   const tarball = packSdk(tempRoot);
-  if (kind === "bare") createBareConsumer(consumerRoot, tarball, { ios: !unitTests });
+  if (kind === "bare") createBareConsumer(consumerRoot, tarball, { ios: !unitTests && !swiftpm });
   else createExpoConsumer(consumerRoot, tarball);
   if (unitTests) runAndroidUnitTests(consumerRoot);
   else if (platform === "android") buildAndroid(consumerRoot);

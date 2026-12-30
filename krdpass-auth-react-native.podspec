@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.license        = package['license']
   s.author         = package['author']
   s.homepage       = package['homepage']
-  s.platform       = :ios, '15.5'
+  s.platform       = :ios, '15.1'
   s.swift_version  = '6.0'
   s.source         = { git: 'https://github.com/ditkrg/krdpass-auth-sdk-react-native.git', tag: "v#{s.version}" }
   s.static_framework = true

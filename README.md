@@ -23,7 +23,7 @@ Auditing this repository is not the same as auditing the KRDPASS sign-in flow.
 
 - React Native 0.84, React 19.1, or newer (New Architecture only)
 - Expo SDK 57 or newer, for Expo apps (development build or EAS Build)
-- Android `minSdk` 24, iOS 15.5
+- Android `minSdk` 24, iOS 15.1
 - A `clientId`, approved scopes, and an HTTPS `redirectUri`. See
   [Getting started](https://docs.digital.gov.krd/software-development/04-interoperability/13-krdpass-onboarding.html).
 
@@ -82,7 +82,9 @@ automatically. Three things are yours:
 **1. Android `MainActivity` must use `launchMode="singleTask"`.** This is the one manual
 Android step.
 
-**2. Add the iOS core pod source** to your `Podfile`. CocoaPods cannot express a git source
+**2. Add the iOS core pod source** to your `Podfile`, if your app uses CocoaPods. Apps on
+Swift Package Manager (the default for new apps since React Native 0.89) skip this step: the
+package brings the core with it. CocoaPods cannot express a git source
 for a transitive dependency of a library podspec, so this one declaration has to be in the
 host app:
 
@@ -96,7 +98,8 @@ pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git',
 `cancelled`: KRDPASS returns to your app but the result never reaches the SDK. No `Info.plist` change is needed;
 KRDPASS registers no custom URL scheme.
 
-Then `npx pod-install` and rebuild.
+Then run `npx pod-install`, or `npx react-native spm` in a Swift Package Manager app, and
+rebuild.
 
 ### Supported consumers
 
@@ -107,8 +110,9 @@ Then `npx pod-install` and rebuild.
 | React Native Community CLI 0.84+ | Supported | Supported |
 | React Native 0.83 and older | Not supported | Not supported |
 
-CI builds clean React Native 0.89 and Expo SDK 58 consumers on both platforms, and React Native
-0.86 and Expo SDK 57 consumers on Android.
+CI builds clean React Native 0.89 and Expo SDK 58 consumers on both platforms, React Native 0.89
+with both CocoaPods and Swift Package Manager, and React Native 0.86 and Expo SDK 57 consumers
+on Android.
 
 ## Quickstart
 

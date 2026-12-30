@@ -115,6 +115,10 @@ jobs:
           - label: Bare React Native 0.89 (iOS)
             consumer: bare
             runner: macos-26
+          - label: Bare React Native 0.89 with SwiftPM (iOS)
+            consumer: bare
+            runner: macos-26
+            flags: --swiftpm
           - label: Expo SDK 58 (iOS)
             consumer: expo
             runner: macos-26
@@ -137,4 +141,5 @@ jobs:
           CONSUMER: ${{ matrix.consumer }}
           PLATFORM: ios
           VERSIONS: current
-        run: node scripts/verify-consumer.mjs --kind "$CONSUMER" --platform "$PLATFORM" --versions "$VERSIONS"
+          FLAGS: ${{ matrix.flags }}
+        run: node scripts/verify-consumer.mjs --kind "$CONSUMER" --platform "$PLATFORM" --versions "$VERSIONS" ${FLAGS:+"$FLAGS"}

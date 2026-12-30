@@ -24,6 +24,7 @@
     "!android/src/test",
     "ios",
     "krdpass-auth-react-native.podspec",
+    "Package.swift",
     "src",
     "!src/**/__tests__",
     "build",
@@ -85,6 +86,9 @@
     "react-native-get-random-values": {
       "optional": true
     }
+  },
+  "swiftpmConfig": {
+    "name": "KrdpassAuthReactNative"
   },
   "codegenConfig": {
     "name": "KrdpassAuthReactNativeSpec",
