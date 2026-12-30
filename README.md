@@ -41,6 +41,9 @@ npm install github:ditkrg/krdpass-auth-sdk-react-native#v1.6.0
 npm install react-native-get-random-values
 ```
 
+npm 12 refuses git dependencies by default. With it, add `--allow-git=root` to the install, or
+set `allow-git=root` in your project's `.npmrc` so that `npm ci` works too.
+
 `react-native-get-random-values` is an optional peer dependency, and the CSPRNG behind
 `generateState()`. React Native's JS runtime has no `crypto.getRandomValues`, and PKCE comes
 from the native cores, so `generateState()` is the only thing that needs it. It is required
@@ -87,9 +90,10 @@ host app:
 pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.0'
 ```
 
-**3. Enable Associated Domains** for your redirect host, and forward Universal Links from
-your `AppDelegate` to `RCTLinkingManager`. Without this, sign-in appears to hang: KRDPASS
-returns to your app and the result never reaches the SDK. No `Info.plist` change is needed;
+**3. Enable Associated Domains** for your redirect host, and forward Universal Links to
+`RCTLinkingManager`: from `scene(_:continue:)` in your `SceneDelegate` if the project has one
+(newer templates do), otherwise from your `AppDelegate`. Without this, every sign-in ends as
+`cancelled`: KRDPASS returns to your app but the result never reaches the SDK. No `Info.plist` change is needed;
 KRDPASS registers no custom URL scheme.
 
 Then `npx pod-install` and rebuild.
@@ -98,12 +102,13 @@ Then `npx pod-install` and rebuild.
 
 | Consumer | Android | iOS |
 | --- | --- | --- |
-| Expo SDK 57 development build or EAS Build | Supported | Supported |
+| Expo SDK 57+ development build or EAS Build | Supported | Supported |
 | Expo Go | Not supported | Not supported |
 | React Native Community CLI 0.84+ | Supported | Supported |
 | React Native 0.83 and older | Not supported | Not supported |
 
-CI builds clean React Native 0.86 and Expo SDK 57 consumers on both platforms.
+CI builds clean React Native 0.89 and Expo SDK 58 consumers on both platforms, and React Native
+0.86 and Expo SDK 57 consumers on Android.
 
 ## Quickstart
 

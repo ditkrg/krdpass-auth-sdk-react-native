@@ -8,10 +8,12 @@ import { spawnSync } from "node:child_process";
 
 // These are deliberately exact: consumer verification must not drift when a
 // generator or its template publishes a new release.
-const BARE_REACT_NATIVE_VERSION = "0.86.0";
+const VERSIONS = {
+  current: { reactNative: "0.89.1", expoTemplate: "expo-template-blank@58.0.41" },
+  previous: { reactNative: "0.86.0", expoTemplate: "expo-template-blank@57.0.0" },
+};
 const REACT_NATIVE_CLI_VERSION = "20.2.0";
 const CREATE_EXPO_APP_VERSION = "4.0.0";
-const EXPO_MANAGED_TEMPLATE = "expo-template-blank@57.0.0";
 const PACKAGE_NAME = "krdpass-auth-react-native";
 const KRDPASS_AUTH_POD =
   "pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.0'";
@@ -43,7 +45,7 @@ function parseArguments() {
   // --unit-tests takes no kind/platform: the Android module's JVM tests only run inside the
   // bare consumer, which is the one fixture with a complete Gradle setup for them.
   if (args.includes("--unit-tests")) {
-    return { kind: "bare", platform: "android", unitTests: true };
+    return { kind: "bare", platform: "android", versions: VERSIONS.current, unitTests: true };
   }
   const valueFor = (flag) => {
     const index = args.indexOf(flag);
@@ -51,10 +53,11 @@ function parseArguments() {
   };
   const kind = valueFor("--kind");
   const platform = valueFor("--platform");
-  if (!["bare", "expo"].includes(kind) || !["android", "ios"].includes(platform)) {
-    fail("Usage: node scripts/verify-consumer.mjs --kind <bare|expo> --platform <android|ios>\n       node scripts/verify-consumer.mjs --unit-tests");
+  const versions = VERSIONS[valueFor("--versions") ?? "current"];
+  if (!versions || !["bare", "expo"].includes(kind) || !["android", "ios"].includes(platform)) {
+    fail("Usage: node scripts/verify-consumer.mjs --kind <bare|expo> --platform <android|ios> [--versions <current|previous>]\n       node scripts/verify-consumer.mjs --unit-tests");
   }
-  return { kind, platform, unitTests: false };
+  return { kind, platform, versions, unitTests: false };
 }
 
 function requireFile(path) {
@@ -131,7 +134,7 @@ function createBareConsumer(consumerRoot, tarball, { ios }) {
       "--directory",
       consumerRoot,
       "--version",
-      BARE_REACT_NATIVE_VERSION,
+      versions.reactNative,
       "--package-name",
       "com.krdpass.auth.consumer",
       "--skip-install",
@@ -177,7 +180,7 @@ function createExpoConsumer(consumerRoot, tarball) {
       `create-expo-app@${CREATE_EXPO_APP_VERSION}`,
       consumerRoot,
       "--template",
-      EXPO_MANAGED_TEMPLATE,
+      versions.expoTemplate,
       "--no-install",
       "--no-agents-md",
       "--yes",
@@ -244,7 +247,7 @@ function buildIos(consumerRoot) {
   );
 }
 
-const { kind, platform, unitTests } = parseArguments();
+const { kind, platform, versions, unitTests } = parseArguments();
 const tempRoot = mkdtempSync(join(tmpdir(), "krdpass-auth-consumer-"));
 const consumerRoot = join(tempRoot, kind === "bare" ? "KrdpassAuthBareConsumer" : "KrdpassAuthExpoConsumer");
 
