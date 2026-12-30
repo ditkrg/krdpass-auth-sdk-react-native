@@ -205,7 +205,7 @@ success. `invalid_redirect` is Android-only: on iOS the same mismatch ends the f
 `getUserInfo`, `refreshTokens`, `revokeToken`, `verifyToken` and `decodeTokenUnverified` are
 exported functions. `KrdpassScopes` carries the canonical scope strings so you do not
 hardcode them. Scopes, claims and token handling rules:
-[Reference](https://docs.digital.gov.krd/software-development/04-interoperability/16-krdpass-reference.html).
+[Reference](https://docs.digital.gov.krd/software-development/04-interoperability/17-krdpass-reference.html).
 
 The SDK never persists tokens. Storage requirements:
 [Token storage](https://github.com/ditkrg/krdpass-auth-samples/blob/main/docs/TOKEN-STORAGE.md).
