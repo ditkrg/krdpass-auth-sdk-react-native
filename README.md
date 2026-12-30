@@ -35,7 +35,7 @@ and scopes are all correct. On iOS the registered bundle ID and team must match 
 ## Install
 
 ```bash
-npm install github:ditkrg/krdpass-auth-sdk-react-native#v1.6.0
+npm install github:ditkrg/krdpass-auth-sdk-react-native#v1.6.1
 
 # only if you call generateState()
 npm install react-native-get-random-values
@@ -87,7 +87,7 @@ for a transitive dependency of a library podspec, so this one declaration has to
 host app:
 
 ```ruby
-pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.0'
+pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.1'
 ```
 
 **3. Enable Associated Domains** for your redirect host, and forward Universal Links to

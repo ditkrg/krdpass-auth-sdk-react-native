@@ -16,7 +16,7 @@ const REACT_NATIVE_CLI_VERSION = "20.2.0";
 const CREATE_EXPO_APP_VERSION = "4.0.0";
 const PACKAGE_NAME = "krdpass-auth-react-native";
 const KRDPASS_AUTH_POD =
-  "pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.0'";
+  "pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.1'";
 
 const sdkRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";

@@ -1,6 +1,6 @@
 {
   "name": "krdpass-auth-react-native",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "KRDPASS Auth SDK for React Native.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
