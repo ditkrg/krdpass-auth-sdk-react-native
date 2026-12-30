@@ -23,7 +23,7 @@ Auditing this repository is not the same as auditing the KRDPASS sign-in flow.
 
 - React Native 0.84, React 19.1, or newer (New Architecture only)
 - Expo SDK 57 or newer, for Expo apps (development build or EAS Build)
-- Android `minSdk` 24, iOS 15.5
+- Android `minSdk` 24, iOS 15.1
 - A `clientId`, approved scopes, and an HTTPS `redirectUri`. See
   [Getting started](https://docs.digital.gov.krd/software-development/04-interoperability/13-krdpass-onboarding.html).
 
@@ -35,11 +35,14 @@ and scopes are all correct. On iOS the registered bundle ID and team must match 
 ## Install
 
 ```bash
-npm install github:ditkrg/krdpass-auth-sdk-react-native#v1.6.0
+npm install github:ditkrg/krdpass-auth-sdk-react-native#v1.6.1
 
 # only if you call generateState()
 npm install react-native-get-random-values
 ```
+
+npm 12 refuses git dependencies by default. With it, add `--allow-git=root` to the install, or
+set `allow-git=root` in your project's `.npmrc` so that `npm ci` works too.
 
 `react-native-get-random-values` is an optional peer dependency, and the CSPRNG behind
 `generateState()`. React Native's JS runtime has no `crypto.getRandomValues`, and PKCE comes
@@ -79,31 +82,37 @@ automatically. Three things are yours:
 **1. Android `MainActivity` must use `launchMode="singleTask"`.** This is the one manual
 Android step.
 
-**2. Add the iOS core pod source** to your `Podfile`. CocoaPods cannot express a git source
+**2. Add the iOS core pod source** to your `Podfile`, if your app uses CocoaPods. Apps on
+Swift Package Manager (the default for new apps since React Native 0.89) skip this step: the
+package brings the core with it. CocoaPods cannot express a git source
 for a transitive dependency of a library podspec, so this one declaration has to be in the
 host app:
 
 ```ruby
-pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.0'
+pod 'KrdpassAuth', :git => 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git', :tag => 'v1.6.1'
 ```
 
-**3. Enable Associated Domains** for your redirect host, and forward Universal Links from
-your `AppDelegate` to `RCTLinkingManager`. Without this, sign-in appears to hang: KRDPASS
-returns to your app and the result never reaches the SDK. No `Info.plist` change is needed;
+**3. Enable Associated Domains** for your redirect host, and forward Universal Links to
+`RCTLinkingManager`: from `scene(_:continue:)` in your `SceneDelegate` if the project has one
+(newer templates do), otherwise from your `AppDelegate`. Without this, every sign-in ends as
+`cancelled`: KRDPASS returns to your app but the result never reaches the SDK. No `Info.plist` change is needed;
 KRDPASS registers no custom URL scheme.
 
-Then `npx pod-install` and rebuild.
+Then run `npx pod-install`, or `npx react-native spm` in a Swift Package Manager app, and
+rebuild.
 
 ### Supported consumers
 
 | Consumer | Android | iOS |
 | --- | --- | --- |
-| Expo SDK 57 development build or EAS Build | Supported | Supported |
+| Expo SDK 57+ development build or EAS Build | Supported | Supported |
 | Expo Go | Not supported | Not supported |
 | React Native Community CLI 0.84+ | Supported | Supported |
 | React Native 0.83 and older | Not supported | Not supported |
 
-CI builds clean React Native 0.86 and Expo SDK 57 consumers on both platforms.
+CI builds clean React Native 0.89 and Expo SDK 58 consumers on both platforms, React Native 0.89
+with both CocoaPods and Swift Package Manager, and React Native 0.86 and Expo SDK 57 consumers
+on Android.
 
 ## Quickstart
 
@@ -200,7 +209,7 @@ success. `invalid_redirect` is Android-only: on iOS the same mismatch ends the f
 `getUserInfo`, `refreshTokens`, `revokeToken`, `verifyToken` and `decodeTokenUnverified` are
 exported functions. `KrdpassScopes` carries the canonical scope strings so you do not
 hardcode them. Scopes, claims and token handling rules:
-[Reference](https://docs.digital.gov.krd/software-development/04-interoperability/16-krdpass-reference.html).
+[Reference](https://docs.digital.gov.krd/software-development/04-interoperability/17-krdpass-reference.html).
 
 The SDK never persists tokens. Storage requirements:
 [Token storage](https://github.com/ditkrg/krdpass-auth-samples/blob/main/docs/TOKEN-STORAGE.md).

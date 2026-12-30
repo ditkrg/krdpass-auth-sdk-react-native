@@ -75,6 +75,8 @@ class KrdpassAuthReactNativeModule(
       promise.reject("busy", AuthResult.Busy.message ?: "")
       return
     }
+    // Started at the claim, not at the launch: PAR retries can outlast the caller's whole budget.
+    scheduleAuthTimeout(f, args.timeoutSeconds)
 
     scope.launch {
       try {
@@ -96,7 +98,6 @@ class KrdpassAuthReactNativeModule(
               f.signInPending = pending
               try {
                 launchForAuthentication(activity, launch)
-                scheduleAuthTimeout(f, args.timeoutSeconds)
               } catch (e: Exception) {
                 if (detach(f)) promise.reject("launch_failed", e.message ?: "Failed to open KRDPASS", e)
               }

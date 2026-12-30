@@ -13,6 +13,9 @@ public final class KrdpassAuthReactNativeModule: NSObject {
   /// Claimed in the same MainActor turn that constructs the KrdpassAuth below, so two calls
   /// awaiting their way in cannot both pass the busy check and race for activeAuth.
   private var inFlight = false
+  /// The core behind the token calls, kept while client and environment stay the same: its JWKS
+  /// cache lives in the instance, so a new one per call would refetch the keys every time.
+  private var tokenCore: (clientId: String, environment: KrdpassEnvironment, auth: KrdpassAuth)?
 
   @objc public static func requiresMainQueueSetup() -> Bool { true }
 
@@ -254,10 +257,19 @@ public final class KrdpassAuthReactNativeModule: NSObject {
     }
   }
 
-  /// Runs `body` against a fresh KrdpassAuth for the four token calls. The core's own code wins
-  /// on failure; `fallback` fills in only when it carries none, so a transient network_error is
-  /// never reported as a permanent per-call failure. redirectUri is empty on purpose: none of
-  /// these calls launches KRDPASS.
+  /// redirectUri is empty on purpose: none of the token calls launches KRDPASS.
+  private func tokenAuth(clientId: String, environment: KrdpassEnvironment) -> KrdpassAuth {
+    if let core = tokenCore, core.clientId == clientId, core.environment == environment {
+      return core.auth
+    }
+    let auth = KrdpassAuth(config: KrdpassConfig(clientId: clientId, redirectUri: "", environment: environment))
+    tokenCore = (clientId, environment, auth)
+    return auth
+  }
+
+  /// Runs `body` for the four token calls. The core's own code wins on failure; `fallback` fills
+  /// in only when it carries none, so a transient network_error is never reported as a permanent
+  /// per-call failure.
   private func perform(
     clientId: String,
     environment: KrdpassEnvironment,
@@ -268,8 +280,7 @@ public final class KrdpassAuthReactNativeModule: NSObject {
   ) {
     Task { @MainActor in
       do {
-        let auth = KrdpassAuth(config: KrdpassConfig(clientId: clientId, redirectUri: "", environment: environment))
-        resolve(try await body(auth))
+        resolve(try await body(self.tokenAuth(clientId: clientId, environment: environment)))
       } catch {
         reject(Self.sdkErrorCode(error) ?? fallback, error.localizedDescription, error)
       }

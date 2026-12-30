@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.license        = package['license']
   s.author         = package['author']
   s.homepage       = package['homepage']
-  s.platform       = :ios, '15.5'
+  s.platform       = :ios, '15.1'
   s.swift_version  = '6.0'
   s.source         = { git: 'https://github.com/ditkrg/krdpass-auth-sdk-react-native.git', tag: "v#{s.version}" }
   s.static_framework = true
@@ -21,10 +21,10 @@ Pod::Spec.new do |s|
   #
   #   pod 'KrdpassAuth',
   #     git: 'https://github.com/ditkrg/krdpass-auth-sdk-ios.git',
-  #     tag: 'v1.6.0'
+  #     tag: 'v1.6.1'
   #
   # Pinned exactly so an app cannot silently drift onto a different core.
-  s.dependency 'KrdpassAuth', '1.6.0'
+  s.dependency 'KrdpassAuth', '1.6.1'
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
